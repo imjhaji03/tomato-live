@@ -1,0 +1,116 @@
+spring:
+  task:
+    scheduling:
+      pool:
+        size: 3
+      shutdown:
+        await-termination: true
+        await-termination-period: 5s
+  application:
+    name: Tomato Live
+  profiles:
+    default: production
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      minimum-idle: 1
+      connection-timeout: 3000
+      validation-timeout: 1500
+      connection-init-sql: "SET TIME ZONE 'UTC'"
+  flyway:
+    default-schema: tomato
+    clean-disabled: true
+    validate-on-migrate: true
+  jackson:
+    time-zone: UTC
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+server:
+  port: ${APP_PORT:8080}
+  shutdown: graceful
+  forward-headers-strategy: none
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+      discovery:
+        enabled: false
+  endpoint:
+    health:
+      probes:
+        enabled: false
+      show-details: never
+      show-components: never
+  health:
+    db:
+      enabled: true
+
+springdoc:
+  default-produces-media-type: application/json
+  swagger-ui:
+    path: /docs
+    disable-swagger-default-url: true
+
+logging:
+  structured:
+    format:
+      console: logstash
+  level:
+    root: ${LOG_LEVEL:INFO}
+
+tomato:
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:false}
+    max-keys-per-category: ${RATE_LIMIT_MAX_KEYS_PER_CATEGORY:4096}
+    location: ${RATE_LIMIT_LOCATION:20,120}
+    offer-reads: ${RATE_LIMIT_OFFER_READS:40,240}
+    offer-accept: ${RATE_LIMIT_OFFER_ACCEPT:30,120}
+    orders: ${RATE_LIMIT_ORDERS:100,600}
+    support: ${RATE_LIMIT_SUPPORT:6,12}
+    tracking: ${RATE_LIMIT_TRACKING:12,30}
+    payments: ${RATE_LIMIT_PAYMENTS:300,1200}
+    evaluation: ${RATE_LIMIT_EVALUATION:10,30}
+  support:
+    account-id: ${CLOUDFLARE_ACCOUNT_ID:}
+    api-token: ${CLOUDFLARE_API_TOKEN:}
+    model: ${CLOUDFLARE_WORKERS_AI_MODEL:@cf/meta/llama-3.3-70b-instruct-fp8-fast}
+    timeout-ms: ${AI_SUPPORT_TIMEOUT_MS:5000}
+    max-concurrent: ${AI_SUPPORT_MAX_CONCURRENT:4}
+  tracking:
+    refresh-ms: ${TRACKING_REFRESH_MS:1000}
+    heartbeat-ms: ${TRACKING_HEARTBEAT_MS:10000}
+    stream-timeout-seconds: ${TRACKING_STREAM_TIMEOUT_SECONDS:900}
+    max-subscribers: ${TRACKING_MAX_SUBSCRIBERS:512}
+    rider-speed-kmh: ${ETA_RIDER_SPEED_KMH:25}
+    road-factor: ${ETA_ROAD_FACTOR:1.3}
+  dispatch:
+    enabled: ${DISPATCH_ENABLED:true}
+    offer-timeout-seconds: ${OFFER_TIMEOUT_SECONDS:30}
+    expiry-poll-ms: ${OFFER_EXPIRY_POLL_MS:250}
+    expiry-batch-size: ${OFFER_EXPIRY_BATCH_SIZE:32}
+    workers: ${DISPATCH_WORKERS:2}
+    poll-ms: ${DISPATCH_POLL_MS:250}
+    lease-seconds: ${DISPATCH_LEASE_SECONDS:30}
+  evaluation-enabled: ${EVALUATION_MODE:false}
+  jwt:
+    signing-key: ${JWT_SIGNING_KEY:}
+    expiration-seconds: ${JWT_EXPIRATION_SECONDS:3600}
+  payment:
+    webhook-secret: ${PAYMENT_WEBHOOK_SECRET:}
+  location:
+    offline-timeout-seconds: ${RIDER_OFFLINE_TIMEOUT_SECONDS:60}
+    dispatch-radius-meters: ${DISPATCH_RADIUS_METERS:5000}
+    batching-enabled: ${BATCHING_ENABLED:false}
+    batching-pickup-meters: ${BATCHING_PICKUP_METERS:100}
+    batching-destination-meters: ${BATCHING_DESTINATION_METERS:1000}
+    batching-detour-meters: ${BATCHING_DETOUR_METERS:1500}
+    surge-enabled: ${SURGE_ENABLED:false}
+    surge-pressure-threshold: ${SURGE_PRESSURE_THRESHOLD:2.0}
+    surge-min-waiting-orders: ${SURGE_MIN_WAITING_ORDERS:3}
+    surge-max-radius-meters: ${SURGE_MAX_RADIUS_METERS:8000}

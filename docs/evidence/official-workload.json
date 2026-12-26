@@ -1,0 +1,77 @@
+{
+  "simulator": {
+    "created": 300,
+    "paid": 300,
+    "assigned": 300,
+    "delivered": 300,
+    "riders": 100,
+    "arrival_window_seconds": 120,
+    "drain_seconds": 37.148,
+    "last_create_ack_seconds": 119.614,
+    "http_latency_ms": {
+      "count": 21320,
+      "p50": 4.169,
+      "p95": 7.831,
+      "p99": 51.381
+    },
+    "http_errors": {},
+    "http_retries": {},
+    "counters": {
+      "duplicate_offer_requests": 30,
+      "duplicate_order_requests": 30,
+      "duplicate_webhook_requests": 30,
+      "location_pings_accepted": 3200,
+      "offers_accepted": 300,
+      "shared_route_reads": 87
+    },
+    "client_invariant_violations": []
+  },
+  "sse_samples_passed": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "postgresql": {
+    "offer_attempts": 300,
+    "offer_acceptances": 300,
+    "offer_expirations": 0,
+    "applied_payment_events": 300,
+    "accepted_pairs": 64,
+    "peak_occupancy": 2,
+    "failed_jobs": 0,
+    "search_radii_meters": [
+      5000
+    ],
+    "offer_deadline_seconds": [
+      30.0
+    ],
+    "invariant_violations": 0,
+    "invariants": {
+      "batch_overflow": 0,
+      "duplicate_keys": 0,
+      "capacity_mismatch": 0,
+      "overlapping_slots": 0,
+      "double_assignments": 0,
+      "duplicate_payments": 0,
+      "incompatible_pairs": 0,
+      "capacity_violations": 0,
+      "outside_rider_scope": 0,
+      "terminal_unreleased": 0,
+      "invalid_search_radius": 0
+    },
+    "dispatch_latency_ms": {
+      "ready_to_offer_ms": [
+        139.962,
+        248.09625000000003,
+        258.56183999999996
+      ],
+      "ready_to_accept_ms": [
+        587.7255,
+        1131.7962,
+        1200.89889
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+HACKATHON_BRIEF.md
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.log
+target/
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+__pycache__/
+
+# Internal engineering documents
+/AGENTS.md
+/MASTER_PLAN.md
+/PROGRESS.md
+/REQUIREMENTS.md
+/DECISIONS.md
+
+# Additional local credential and generated files
+*.pfx
+*.keystore
+*.py[cod]
+.pytest_cache/
+*.ipr
+*.iws
+
+# Local design notes and generated Java artifacts
+/DESIGN.md
+*.class
+*.jar

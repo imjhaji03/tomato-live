@@ -1,0 +1,217 @@
+services:
+  app:
+    build: .
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-local}
+      DB_URL: ${DB_URL:-jdbc:postgresql://db:5432/${DB_NAME:-tomato}}
+      DB_USER: ${DB_USER:-tomato_app}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-10}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      METRICS_TOKEN: ${METRICS_TOKEN:?Set METRICS_TOKEN in .env}
+      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY in .env}
+      JWT_EXPIRATION_SECONDS: ${JWT_EXPIRATION_SECONDS:-3600}
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:?Set PAYMENT_WEBHOOK_SECRET in .env}
+      ADMIN_TOKEN_SECRET: ${ADMIN_TOKEN_SECRET:-}
+      EVALUATION_MODE: ${EVALUATION_MODE:-false}
+      DISPATCH_RADIUS_METERS: ${DISPATCH_RADIUS_METERS:-5000}
+      SURGE_ENABLED: ${SURGE_ENABLED:-false}
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-false}
+      RATE_LIMIT_MAX_KEYS_PER_CATEGORY: ${RATE_LIMIT_MAX_KEYS_PER_CATEGORY:-4096}
+      RATE_LIMIT_LOCATION: ${RATE_LIMIT_LOCATION:-20,120}
+      RATE_LIMIT_OFFER_READS: ${RATE_LIMIT_OFFER_READS:-40,240}
+      RATE_LIMIT_OFFER_ACCEPT: ${RATE_LIMIT_OFFER_ACCEPT:-30,120}
+      RATE_LIMIT_ORDERS: ${RATE_LIMIT_ORDERS:-100,600}
+      RATE_LIMIT_SUPPORT: ${RATE_LIMIT_SUPPORT:-6,12}
+      RATE_LIMIT_TRACKING: ${RATE_LIMIT_TRACKING:-12,30}
+      RATE_LIMIT_PAYMENTS: ${RATE_LIMIT_PAYMENTS:-300,1200}
+      RATE_LIMIT_EVALUATION: ${RATE_LIMIT_EVALUATION:-10,30}
+      SURGE_PRESSURE_THRESHOLD: ${SURGE_PRESSURE_THRESHOLD:-2.0}
+      SURGE_MIN_WAITING_ORDERS: ${SURGE_MIN_WAITING_ORDERS:-3}
+      SURGE_MAX_RADIUS_METERS: ${SURGE_MAX_RADIUS_METERS:-8000}
+      BATCHING_ENABLED: ${BATCHING_ENABLED:-false}
+      BATCHING_PICKUP_METERS: ${BATCHING_PICKUP_METERS:-100}
+      BATCHING_DESTINATION_METERS: ${BATCHING_DESTINATION_METERS:-1000}
+      BATCHING_DETOUR_METERS: ${BATCHING_DETOUR_METERS:-1500}
+      DISPATCH_WORKERS: ${DISPATCH_WORKERS:-2}
+      DISPATCH_ENABLED: ${DISPATCH_ENABLED:-true}
+      OFFER_TIMEOUT_SECONDS: ${OFFER_TIMEOUT_SECONDS:-30}
+      OFFER_EXPIRY_POLL_MS: ${OFFER_EXPIRY_POLL_MS:-250}
+      OFFER_EXPIRY_BATCH_SIZE: ${OFFER_EXPIRY_BATCH_SIZE:-32}
+      DISPATCH_POLL_MS: ${DISPATCH_POLL_MS:-250}
+      DISPATCH_LEASE_SECONDS: ${DISPATCH_LEASE_SECONDS:-30}
+      RIDER_OFFLINE_TIMEOUT_SECONDS: ${RIDER_OFFLINE_TIMEOUT_SECONDS:-60}
+      TRACKING_REFRESH_MS: ${TRACKING_REFRESH_MS:-1000}
+      TRACKING_HEARTBEAT_MS: ${TRACKING_HEARTBEAT_MS:-10000}
+      TRACKING_STREAM_TIMEOUT_SECONDS: ${TRACKING_STREAM_TIMEOUT_SECONDS:-900}
+      TRACKING_MAX_SUBSCRIBERS: ${TRACKING_MAX_SUBSCRIBERS:-512}
+      ETA_RIDER_SPEED_KMH: ${ETA_RIDER_SPEED_KMH:-25}
+      ETA_ROAD_FACTOR: ${ETA_ROAD_FACTOR:-1.3}
+      CLOUDFLARE_ACCOUNT_ID: ${CLOUDFLARE_ACCOUNT_ID:-}
+      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:-}
+      CLOUDFLARE_WORKERS_AI_MODEL: ${CLOUDFLARE_WORKERS_AI_MODEL:-@cf/meta/llama-3.3-70b-instruct-fp8-fast}
+      AI_SUPPORT_TIMEOUT_MS: ${AI_SUPPORT_TIMEOUT_MS:-5000}
+      AI_SUPPORT_MAX_CONCURRENT: ${AI_SUPPORT_MAX_CONCURRENT:-4}
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [backend, telemetry, clients]
+    stop_grace_period: 40s
+    mem_limit: 1g
+    cpus: 2
+
+  db:
+    image: postgis/postgis:17-3.6@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095
+    environment:
+      POSTGRES_DB: ${DB_NAME:-tomato}
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?Set DB_ADMIN_PASSWORD in .env}
+      DB_USER: ${DB_USER:-tomato_app}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/db/20-app.sh:/docker-entrypoint-initdb.d/20-app.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+    networks: [backend]
+    mem_limit: 2g
+    cpus: 2
+    shm_size: 256m
+
+  cloudbeaver:
+    image: dbeaver/cloudbeaver:26.3.1@sha256:d4d5e3c34fe7760625ee8f6915ba74eb0503011bcc915a828b7e6f4a41505e57
+    profiles: [tools]
+    ports: ["127.0.0.1:8978:8978"]
+    volumes: [cloudbeaver_workspace:/opt/cloudbeaver/workspace]
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [backend]
+    mem_limit: 2g
+    cpus: 2
+
+  prometheus:
+    image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
+    profiles: [monitoring]
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./docker/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    secrets: [metrics_token]
+    depends_on:
+      app:
+        condition: service_healthy
+    networks: [telemetry]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:9090/-/ready"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+    mem_limit: 1g
+    cpus: 1
+
+  grafana:
+    image: grafana/grafana:13.4.1@sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7
+    profiles: [monitoring]
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-tomato_admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./docker/grafana.yml:/etc/grafana/provisioning/datasources/prometheus.yml:ro
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    networks: [telemetry]
+    mem_limit: 768m
+    cpus: 1
+
+  k6:
+    image: grafana/k6:2.4.0@sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276
+    profiles: [testing]
+    command: ["run", "/scripts/health.js"]
+    volumes: ["./testing/health.js:/scripts/health.js:ro"]
+    depends_on:
+      app:
+        condition: service_healthy
+    networks: [clients]
+    mem_limit: 256m
+    cpus: 1
+
+  simulator:
+    image: python:3.14.11-slim-bookworm@sha256:4d84f2ac464feeb211ba2fdc3e8766446938404b01ab71b16171404119d20b85
+    profiles: [testing]
+    command: ["python", "/scripts/simulator.py"]
+    environment:
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:?Set PAYMENT_WEBHOOK_SECRET in .env}
+      SIM_BATCHING: ${BATCHING_ENABLED:-false}
+      SIM_RATE_LIMIT_PROBE: ${SIM_RATE_LIMIT_PROBE:-false}
+      SIM_PROFILE: ${SIM_PROFILE:-default}
+      SIM_BASE_URL: ${SIM_BASE_URL:-http://app:8080}
+      SIM_RUN_NAME: ${SIM_RUN_NAME:-}
+      SIM_ORDERS: ${SIM_ORDERS:-}
+      SIM_RIDERS: ${SIM_RIDERS:-}
+      SIM_DURATION: ${SIM_DURATION:-}
+      SIM_SEED: ${SIM_SEED:-42}
+      SIM_RIDER_CAPACITY: ${SIM_RIDER_CAPACITY:-}
+      SIM_DRAIN_SECONDS: ${SIM_DRAIN_SECONDS:-}
+      SIM_CONCURRENCY: ${SIM_CONCURRENCY:-24}
+    volumes:
+      - ./testing:/scripts:ro
+      - ./target/simulator:/reports
+    depends_on:
+      app:
+        condition: service_healthy
+    networks: [clients]
+    mem_limit: 256m
+    cpus: 1
+
+  verifier:
+    image: postgis/postgis:17-3.6@sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095
+    profiles: [testing]
+    entrypoint: ["/bin/sh", "/scripts/verify.sh"]
+    environment:
+      SURGE_ENABLED: ${SURGE_ENABLED:-false}
+      SURGE_MAX_RADIUS_METERS: ${SURGE_MAX_RADIUS_METERS:-8000}
+      DISPATCH_RADIUS_METERS: ${DISPATCH_RADIUS_METERS:-5000}
+      BATCHING_ENABLED: ${BATCHING_ENABLED:-false}
+      BATCHING_PICKUP_METERS: ${BATCHING_PICKUP_METERS:-100}
+      BATCHING_DESTINATION_METERS: ${BATCHING_DESTINATION_METERS:-1000}
+      BATCHING_DETOUR_METERS: ${BATCHING_DETOUR_METERS:-1500}
+      PGHOST: db
+      PGDATABASE: ${DB_NAME:-tomato}
+      PGUSER: ${DB_USER:-tomato_app}
+      PGPASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      SIM_PROFILE: ${SIM_PROFILE:-default}
+      SIM_RUN_NAME: ${SIM_RUN_NAME:-}
+    volumes:
+      - ./testing:/scripts:ro
+      - ./target/simulator:/reports
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [backend]
+    mem_limit: 256m
+    cpus: 1
+
+networks:
+  backend:
+  clients:
+  telemetry:
+
+volumes:
+  postgres_data:
+  cloudbeaver_workspace:
+  prometheus_data:
+  grafana_data:
+
+secrets:
+  metrics_token:
+    environment: METRICS_TOKEN

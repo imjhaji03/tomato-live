@@ -1,0 +1,40 @@
+{
+  "expiration": {
+    "delivered": 4,
+    "riders": 2,
+    "invariant_violations": 0,
+    "offer_attempts": 5,
+    "offer_expirations": 1,
+    "reassigned_after_expiry": 1,
+    "offer_deadline_seconds": [
+      30.0
+    ]
+  },
+  "batching": {
+    "delivered": 2,
+    "riders": 1,
+    "invariant_violations": 0,
+    "accepted_pairs": 1,
+    "peak_occupancy": 2
+  },
+  "surge": {
+    "delivered": 6,
+    "riders": 2,
+    "invariant_violations": 0,
+    "expanded_radius_offers": 2,
+    "beyond_normal_accepted": 2,
+    "search_radii_meters": [
+      5000,
+      8000
+    ],
+    "max_reserved_distance_meters": 6139.5120665
+  },
+  "rate_limiting": {
+    "delivered": 6,
+    "riders": 3,
+    "invariant_violations": 0,
+    "offer_acceptances": 6,
+    "expected_rate_limits": 1,
+    "rate_limit_recoveries": 1
+  }
+}

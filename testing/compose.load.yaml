@@ -1,0 +1,9 @@
+# Use this overlay only with a new, isolated Compose project.
+services:
+  app:
+    image: tomato-live-phase12:local
+  db:
+    volumes: !override
+      - ./docker/db/20-app.sh:/docker-entrypoint-initdb.d/20-app.sh:ro
+    tmpfs:
+      - /var/lib/postgresql/data

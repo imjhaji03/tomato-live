@@ -1,0 +1,27 @@
+Selected Maven log lines from the independent build of submission commit 03de3e7.
+
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.49 s -- in com.tomato.live.auth.ActorSecurityIntegrationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.tomato.live.auth.ActorTokensTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in com.tomato.live.configuration.ProductionConfigurationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.630 s -- in com.tomato.live.configuration.RateLimitDisabledIntegrationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.350 s -- in com.tomato.live.configuration.RateLimitIntegrationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in com.tomato.live.configuration.TokenBucketsTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.043 s -- in com.tomato.live.database.DatabaseConcurrencyTest
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.803 s -- in com.tomato.live.database.DatabaseIntegrityTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.886 s -- in com.tomato.live.database.DatabaseQueryPlanTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.608 s -- in com.tomato.live.dispatch.BatchingIntegrationTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.774 s -- in com.tomato.live.dispatch.DispatchQueueIntegrationTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.42 s -- in com.tomato.live.dispatch.OfferExpirationIntegrationTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.985 s -- in com.tomato.live.dispatch.OfferIntegrationTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.893 s -- in com.tomato.live.dispatch.SurgeIntegrationTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.723 s -- in com.tomato.live.FoundationIntegrationTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.239 s -- in com.tomato.live.location.RiderLocationIntegrationTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.144 s -- in com.tomato.live.order.OrderIntegrationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.tomato.live.order.OrderStatusTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.149 s -- in com.tomato.live.payment.PaymentWebhookIntegrationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.tomato.live.payment.WebhookSignatureTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.tomato.live.shared.ApiExceptionHandlerTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.166 s -- in com.tomato.live.support.SupportIntegrationTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.13 s -- in com.tomato.live.tracking.TrackingIntegrationTest
+[INFO] Tests run: 164, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

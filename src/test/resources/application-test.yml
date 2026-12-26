@@ -1,0 +1,10 @@
+tomato:
+  dispatch:
+    enabled: false
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 3
+logging:
+  level:
+    root: WARN

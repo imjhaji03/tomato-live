@@ -1,0 +1,5 @@
+Selected health lines from the production Compose startup log.
+
+Container tomato-backend-audit-db-1 Healthy
+Container tomato-backend-audit-app-1 Healthy
+Container tomato-backend-audit-proxy-1 Healthy
